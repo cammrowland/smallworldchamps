@@ -1,6 +1,6 @@
 // Shared paper kit: loads posters as textures and builds sheets whose shape
 // is computed per vertex, so light and shadow follow every bend.
-import * as THREE from './three.js?v=2';
+import * as THREE from './three.js?v=3';
 export { THREE };
 
 export const W = 3, H = 4;
@@ -65,7 +65,13 @@ function frameGeometry() {
   if (frameGeo) return frameGeo;
   const box = (s, w, h) => s.moveTo(-w, -h).lineTo(w, -h).lineTo(w, h).lineTo(-w, h).closePath(), b = .012;
   const s = box(new THREE.Shape(), W / 2 + FRAME - b, H / 2 + FRAME - b); s.holes.push(box(new THREE.Path(), W / 2 - .015 + b, H / 2 - .015 + b));
-  return frameGeo = new THREE.ExtrudeGeometry(s, { depth: .12 - b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 2 });
+  const g = frameGeo = new THREE.ExtrudeGeometry(s, { depth: .12 - b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 2 });
+  // Folded away, the frame is a hairline on the poster's edge. Switching to Framed grows it out from there, solid the
+  // whole time, so there is never a gap, a see-through frame or a shadow that has to switch on.
+  const p = g.attributes.position, a = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) { a[i * 3] = Math.sign(p.getX(i)) * W / 2; a[i * 3 + 1] = Math.sign(p.getY(i)) * H / 2; a[i * 3 + 2] = .006; }
+  g.morphAttributes.position = [new THREE.BufferAttribute(a, 3)];
+  return g;
 }
 // The soft shadow the frame drops onto the poster. The light comes from the upper left, so it
 // is deepest under the top edge, then the left, with a faint line along the other two.
@@ -123,10 +129,10 @@ export class Sheet {
   dress(amount, matrix, lift = 0) {
     if (amount < .004) { if (this.frame) this.frame.visible = this.drop.visible = false; this.back.material.color.copy(PAPER_BACK); return; }
     if (!this.frame) {
-      this.frame = new THREE.Mesh(frameGeometry(), new THREE.MeshLambertMaterial({ color: 0x1b1815, transparent: true }));
-      this.frame.matrixAutoUpdate = false; this.frame.receiveShadow = true; this.frame.frustumCulled = false;
+      this.frame = new THREE.Mesh(frameGeometry(), new THREE.MeshLambertMaterial({ color: 0x1b1815 }));
+      this.frame.matrixAutoUpdate = false; this.frame.castShadow = this.frame.receiveShadow = true; this.frame.frustumCulled = false;
       this.cast = new THREE.Mesh(castGeo ||= new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: castShadow(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
-      this.cast.position.z = .056; this.cast.frustumCulled = false; this.frame.add(this.cast);
+      this.cast.frustumCulled = false; this.frame.add(this.cast);
       this.drop = new THREE.Mesh(dropGeo ||= new THREE.PlaneGeometry(DROP_W, DROP_H), new THREE.MeshBasicMaterial({ map: dropShadow(), color: 0x2a1c10, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
       this.drop.renderOrder = .5; this.drop.frustumCulled = false; this.drop.matrixAutoUpdate = false; this.scene.add(this.frame, this.drop);
     }
@@ -134,10 +140,10 @@ export class Sheet {
     const a = matrix.elements, s = Math.hypot(a[0], a[1], a[2]), t = Math.atan2(a[1], a[0]), c = Math.cos(t) * s, n = Math.sin(t) * s;
     this.drop.matrix.set(c, -n, 0, a[12], n, c, 0, a[13], 0, 0, s, .004, 0, 0, 0, 1); this.drop.matrixWorldNeedsUpdate = true;
     this.frame.visible = this.drop.visible = this.front.visible; this.frame.matrix.copy(matrix); this.frame.matrixWorldNeedsUpdate = true;
-    this.frame.material.opacity = Math.min(1, amount * 2); 
+    this.frame.morphTargetInfluences[0] = 1 - amount; this.cast.position.z = .006 + .05 * amount;
     // hanging flat it uses the painted shadow, lifted off the wall it throws a real one, and one fades into the other
-    this.frame.castShadow = amount > .5; this.drop.material.opacity = amount * (1 - soft((lift - .05) / .55)); this.cast.material.opacity = Math.max(0, amount * 2 - 1);
-    this.back.material.color.copy(amount > .5 ? BOARD : PAPER_BACK);
+    this.drop.material.opacity = amount * (1 - soft((lift - .05) / .55)); this.cast.material.opacity = soft(amount);
+    this.back.material.color.copy(PAPER_BACK).lerp(BOARD, amount);
   }
   order(n) { this.front.renderOrder = this.back.renderOrder = n; if (this.frame) { this.frame.renderOrder = n; this.cast.renderOrder = n + .5; } }
   dispose() {

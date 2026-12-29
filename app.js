@@ -1,6 +1,6 @@
-import { THREE, Posters, Sheet, studio, spring, calm, clamp, W, H, FRAME } from './paper.js?v=2';
-import { enlarge } from './zoom.js?v=2';
-import { WORDS, LABEL, PAIRS, PHRASES, say } from './words.js?v=2';
+import { THREE, Posters, Sheet, studio, spring, calm, clamp, W, H, FRAME } from './paper.js?v=3';
+import { enlarge } from './zoom.js?v=3';
+import { WORDS, LABEL, PAIRS, PHRASES, say } from './words.js?v=3';
 
 const $ = s => document.querySelector(s), canvas = $('#c'), main = $('main');
 const MAX = 6, pick = a => a[Math.random() * a.length | 0];
@@ -98,7 +98,6 @@ class Loose {
       M.makeTranslation(ox, oy, 0).multiply(M2.makeRotationZ(rz)).multiply(M2.makeTranslation(qx, qy, 0)).multiply(M2.makeRotationFromEuler(E.set(rx, ry, 0, 'YXZ'))).multiply(M2.makeTranslation(-qx, -qy, 0)).multiply(M2.makeScale(sc, sc, sc));
       let low = 0; for (const a of [-1, 1]) for (const b of [-1, 1]) low = Math.min(low, oz + V.set(a * (W / 2 + FRAME), b * (H / 2 + FRAME), 0).applyMatrix4(M).z);
       oz -= low * f; M.premultiply(M2.makeTranslation(0, 0, oz + floor));
-      const g = 1 + (1 - f) * .07; M.multiply(M2.makeTranslation(0, 0, (1 - f) * .8)).multiply(M2.makeScale(g, g, 1)); // frames settle on from above
     }
     const roll = hl > .001 && curl(hx, hy, hl);
     this.sheet.shape((x, y, o) => {

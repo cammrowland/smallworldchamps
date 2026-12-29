@@ -1,5 +1,5 @@
 // One poster, large, alone on a clean ground. It grows out of its place on the table and goes back to it.
-import { flexible } from './flex.js?v=2';
+import { flexible } from './flex.js?v=3';
 const $ = s => document.querySelector(s), one = $('#one'), pic = $('#pic'), img = $('#pic img'), ground = $('#ground');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let now = null, busy = false, closing = false, trip = null; // trip: how small the poster is at the table end

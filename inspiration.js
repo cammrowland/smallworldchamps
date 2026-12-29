@@ -1,5 +1,5 @@
 // The Inspiration wall: mockups of the posters in rooms. Separate from the poster table.
-import { say } from './words.js?v=2';
+import { say } from './words.js?v=3';
 
 // file, words in it, large on the wall at the left (l) or right (r), caption when the poster is not in the tray
 const PHOTOS = [
