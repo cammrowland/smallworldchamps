@@ -1,6 +1,6 @@
 // Shared paper kit: loads posters as textures and builds sheets whose shape
 // is computed per vertex, so light and shadow follow every bend.
-import * as THREE from './three.js';
+import * as THREE from './three.js?v=2';
 export { THREE };
 
 export const W = 3, H = 4;
