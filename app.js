@@ -187,12 +187,15 @@ function flat(ids) {
 }
 function stills(ids) { $('.still').replaceChildren(...ids.map(w => Object.assign(new Image(), { src: `p/${w}.webp`, alt: LABEL[w] }))); }
 // A phrase waits for 60 others before it can come round again, and phrases share few words with the last ones shown.
+// Whatever is on the table counts as shown too: the opening phrase, a shared link, or one the visitor made.
 let said = [];
+const text = p => p.map(w => LABEL[w]).join(' ');
+function remember(p) { said.push(text(p)); said = said.slice(-61); recent.push(...p); recent = recent.slice(-16); }
 function another() {
-  const now = table.map(s => s.id), src = Math.random() < .3 ? PAIRS : PHRASES;
-  const fresh = q => !said.includes(q) && q.filter(w => recent.includes(w) || now.includes(w)).length <= q.length / 3;
-  const left = src.filter(fresh), from = left.length ? left : src.filter(q => !said.includes(q)), p = from[Math.random() * from.length | 0];
-  said.push(p); said = said.slice(-60); recent.push(...p); recent = recent.slice(-16); lay(p);
+  const now = table.map(s => s.id), src = Math.random() < .3 ? PAIRS : PHRASES; if (now.length && said.at(-1) !== text(now)) remember(now);
+  const fresh = q => !said.includes(text(q)) && q.filter(w => recent.includes(w) || now.includes(w)).length <= q.length / 3;
+  const left = src.filter(fresh), from = left.length ? left : src.filter(q => !said.includes(text(q))), p = from[Math.random() * from.length | 0];
+  remember(p); lay(p);
 }
 function stop() { if (playing) setPlay(false); }
 function setPlay(v) { playing = v; $('#play').textContent = v ? 'Pause' : 'Play'; if (v) nextAt = performance.now() + 400; }
@@ -385,7 +388,7 @@ setPlay(playing);
 setTimeout(() => document.documentElement.classList.add('settled'), 7000);
 const size = () => { if (st) st.renderer.setSize(main.clientWidth, main.clientHeight, false); layout(); if (st && !st.lost && shown && !paused) tick(0); };
 new ResizeObserver(size).observe(main); size();
-lay(linked ? link : ['love', 'is', 'lovepride'], { blow: false });
+lay(linked ? link : ['make', 'something', 'beautifulpride'], { blow: false });
 if (st) requestAnimationFrame(frame); else setInterval(() => { if (playing && !document.hidden) another(); }, 4500);
 function setFramed(v, save = true) {
   framed = v; document.documentElement.classList.toggle('framed', v);
