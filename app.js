@@ -1,6 +1,6 @@
-import { THREE, Posters, Sheet, studio, spring, calm, clamp, W, H, FRAME } from './paper.js?v=3';
-import { enlarge } from './zoom.js?v=3';
-import { WORDS, LABEL, PAIRS, PHRASES, say } from './words.js?v=3';
+import { THREE, Posters, Sheet, studio, spring, calm, clamp, W, H, FRAME } from './paper.js?v=4';
+import { enlarge } from './zoom.js?v=4';
+import { WORDS, LABEL, PAIRS, PHRASES, say } from './words.js?v=4';
 
 const $ = s => document.querySelector(s), canvas = $('#c'), main = $('main');
 const MAX = 6, pick = a => a[Math.random() * a.length | 0];

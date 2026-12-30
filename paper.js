@@ -1,6 +1,6 @@
 // Shared paper kit: loads posters as textures and builds sheets whose shape
 // is computed per vertex, so light and shadow follow every bend.
-import * as THREE from './three.js?v=3';
+import * as THREE from './three.js?v=4';
 export { THREE };
 
 export const W = 3, H = 4;
@@ -43,17 +43,20 @@ export class Posters {
       .then(img => {
         const t = new THREE.Texture(img);
         t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = this.max;
-        t.needsUpdate = true; this.r.initTexture(t); e.tex = t; this.trim(); return t;
+        t.needsUpdate = true; this.r.initTexture(t); e.tex = t; this.trim(e.asked); return t;
       })
       .catch(err => { this.map.delete(id); throw err; });
     this.map.set(id, e);
     return e.ready;
   }
   hold(id, n) { const e = this.map.get(id); if (e) e.uses += n; }
-  trim() {                         // keep about 12 posters on the graphics card
+  // Keep about 12 posters on the graphics card. A phrase asks for all its posters at once, so one asked for alongside
+  // a poster that is still on its way, or has only just arrived, is waiting for the rest and must stay.
+  trim(just) {
+    const busy = [just, ...[...this.map.values()].filter(e => !e.tex).map(e => e.asked)];
     for (const [id, e] of this.map) {
       if (this.map.size <= 12) break;
-      if (e.uses < 1 && e.tex && performance.now() - e.asked > 4000) { e.tex.dispose(); e.tex.image.close?.(); this.map.delete(id); }
+      if (e.uses < 1 && e.tex && performance.now() - e.asked > 4000 && !busy.some(t => Math.abs(t - e.asked) < 60)) { e.tex.dispose(); e.tex.image.close?.(); this.map.delete(id); }
     }
   }
 }
